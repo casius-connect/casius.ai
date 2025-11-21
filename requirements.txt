@@ -1,4 +1,6 @@
-crewai[google-genai]
-crewai-tools
+crewai
 python-dotenv
-duckduckgo-search
+litellm
+tavily-python
+yt-dlp
+google-generativeai

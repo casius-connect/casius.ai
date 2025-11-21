@@ -1,68 +1,263 @@
-# CloudBees Agentic Software Engineer Assessment: AI TikTok Script Crew
+# TikTok AI Agent Platform
 
-This project is a prototype built for the CloudBees Agentic Software Engineer take-home assessment. It demonstrates a simple "team of agents" workflow using **CrewAI** to automate the content creation pipeline for my AI-focused TikTok channel, `casius.ai`.
+A multi-agent AI platform for analyzing TikTok creators, researching topics, and generating persona-matched content scripts. Built with CrewAI and Google Gemini.
 
-## What I Built and Why
+## 🎯 Overview
 
-The workflow is a multi-agent system built in CrewAI and powered by Google's Gemini model.
-* **Agent 1 (AI Researcher):** This agent takes a topic, researches it on the internet using the DuckDuckGo search tool, validates the story by finding a few different sources, and then provides a concise summary.
-* **Agent 2 (TikTok Scriptwriter):** This agent receives the researcher's summary and formats the news story into a short, informative, and engaging script, ready for me to record a video.
+This platform provides three powerful AI agents:
 
-I chose this scenario because I am fascinated by the speed at which AI is advancing. To stay ahead of the curve and build my own knowledge, I thought it would be a valuable project to create a tool that helps me explain these complex topics to a less technical audience on my channel.
+1. **Channel Analyzer** - Analyzes TikTok channels to create detailed creator personas
+2. **AI Researcher** - Researches topics using web search
+3. **Script Writer** - Generates TikTok scripts that match creator personas
 
-## 🚀 How to Run
+## ✨ Features
 
-1.  **Clone the Repository**
-    ```bash
-    git clone [https://https://github.com/casius-connect/casius.ai.git](https://https://github.com/casius-connect/casius.ai.git)
-    cd casius.ai
-    ```
+- **Video Analysis**: Downloads and transcribes TikTok videos using Gemini's multimodal capabilities
+- **Persona Generation**: Creates structured JSON profiles capturing creator style, tone, vocabulary, and pacing
+- **Research Integration**: Finds and validates information from multiple sources
+- **Persona Matching**: Generates scripts that authentically match a creator's unique voice
+- **Modular Architecture**: Clean separation of agents, utilities, and prompts
+- **CLI & Library**: Use as command-line tool or import into Streamlit apps
 
-2.  **Create a Virtual Environment**
-    ```bash
-    python -m venv venv
-    source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
-    ```
+## 🚀 Quick Start
 
-3.  **Install Dependencies**
-    You will need to create a `requirements.txt` file with the following content:
-    ```
-    crewai
-    python-dotenv
-    litellm
-    duckduckgo-search
-    ```
-    Then, install them:
-    ```bash
-    pip install -r requirements.txt
-    ```
+### 1. Clone the Repository
 
-4.  **Set Up Environment Variables**
-    Create a `.env` file in the root of the project and add your Google AI Studio API key:
-    ```
-    GEMINI_API_KEY=your_gemini_api_key_here
-    ```
+```bash
+git clone https://github.com/casius-connect/casius.ai.git
+cd casius.ai
+```
 
-5.  **Run the Crew**
-    Execute the main script. You can change the initial topic in the `inputs` dictionary at the bottom of `main.py`.
-    ```bash
-    python main.py
-    ```
+### 2. Create Virtual Environment
 
-## ⚠️ Assumptions & Limitations
+```bash
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+```
 
-This demo was built within the ~1-hour timebox and is a lightweight prototype.
+### 3. Install Dependencies
 
-* **Prompt Quality:** The current prompts are not highly optimized. They tend to create videos that feel "clickbaity" and not fully authentic to my desired content style.
-* **Future Improvements:** If I were to continue this project, I would first improve the prompts for each agent. Next, I would add a new tool that pulls my TikTok analytics via their API, allowing the agents to analyze my previous high-performing videos and replicate my style more effectively.
-* **Tool Simplicity:** The current search tool is basic. A production system would benefit from a more robust, paid search API for higher-quality results.
+```bash
+pip install -r requirements.txt
+```
 
-## 🤖 Reflection on Using a Coding Assistant
+### 4. Set Up Environment Variables
 
-Google Code Assist did meaningfully help design the two-agent flow, and I was honestly surprised at how quickly I could prototype a working application. **I had the baseline code created in about 20 minutes**, which was incredible.
+Create a `.env` file in the project root:
 
-However, I also ran into significant issues with incorrect suggestions. While working through import errors and researching the correct tools, **the AI got stuck in a loop** where it couldn't find the right documentation for a CrewAI search tool. I had to manually intervene, search the documentation myself, and discover that I needed to **create a custom tool** to properly implement the search API.
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+```
 
-**Where it was most useful** was in quickly prototyping new ideas. It's also like having a personal teacher; it is very good at explaining step-by-step what it's doing, which allows you to understand new frameworks and techniques more effectively and avoid the "black box" problem.
+Get your API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-**Where it was least useful** (and most frustrating) is that it sometimes just generates bad or broken code. I compared its output with what Claude created for the same problem, and Claude's code seemed to be much more effective. This taught me that different models work better for different tasks based on their training data.
+### 5. Run the CLI
+
+```bash
+# Analyze a TikTok channel
+python run.py analyze fireship_dev --limit 10
+
+# Research a topic
+python run.py research "RAG in AI"
+
+# Write a script
+python run.py script "RAG in AI" --persona fireship_dev
+```
+
+## 📖 CLI Reference
+
+### Analyze Command
+
+Analyzes a TikTok channel and generates a creator persona.
+
+```bash
+python run.py analyze <username> [--limit N]
+```
+
+**Arguments:**
+- `username` - TikTok username (without @)
+
+**Options:**
+- `--limit N` - Number of videos to analyze (default: 10)
+
+**Example:**
+```bash
+# Analyze 10 videos from fireship_dev
+python run.py analyze fireship_dev --limit 10
+
+# Quick analysis with 3 videos
+python run.py analyze hollymarstonn --limit 3
+```
+
+**Output:**
+- Persona JSON saved to `personas/<username>.json`
+- Downloads videos to `temp_videos/`
+
+---
+
+### Research Command
+
+Researches a topic using web search.
+
+```bash
+python run.py research "<topic>" [--max-articles N]
+```
+
+**Arguments:**
+- `topic` - Topic to research
+
+**Options:**
+- `--max-articles N` - Maximum articles to find (default: 5)
+
+**Example:**
+```bash
+python run.py research "RAG in AI" --max-articles 5
+python run.py research "Gemini 2.0 features"
+```
+
+**Output:**
+- Prints research summary to console
+
+---
+
+### Script Command
+
+Writes a TikTok script for a topic.
+
+```bash
+python run.py script "<topic>" [--persona NAME] [--research]
+```
+
+**Arguments:**
+- `topic` - Script topic
+
+**Options:**
+- `--persona NAME` - Match the style of this persona (use filename from `personas/` without .json)
+- `--research` - Research the topic before writing the script
+
+**Examples:**
+```bash
+# Write a script matching fireship_dev's style
+python run.py script "RAG in AI" --persona fireship_dev
+
+# Research and write a script
+python run.py script "New AI models 2024" --research
+
+# Combine both
+python run.py script "Gemini 2.0" --persona fireship_dev --research
+```
+
+**Output:**
+- Prints script to console
+
+## 🧩 Project Structure
+
+```
+casius.ai/
+├── agents/                  # Agent modules (importable)
+│   ├── channel_analyzer.py # Analyzes TikTok channels
+│   ├── researcher.py        # Researches topics
+│   └── script_writer.py     # Writes scripts
+├── utils/                   # Shared utilities
+│   ├── llm.py              # LLM configuration
+│   ├── video.py            # Video download/processing
+│   └── file_io.py          # File I/O operations
+├── prompts/                 # Agent configurations (JSON)
+│   ├── channel_analyzer.json
+│   ├── researcher.json
+│   └── script_writer.json
+├── personas/                # Generated personas
+├── temp_videos/            # Downloaded videos
+├── tools/                  # Custom tools
+├── run.py                  # CLI entry point
+├── requirements.txt
+└── .env
+```
+
+## 🔌 Streamlit Integration
+
+Import agents as library modules:
+
+```python
+from agents import analyze_channel, research_topic, write_script
+
+# Analyze a channel
+persona = analyze_channel("fireship_dev", limit=10)
+
+# Research a topic
+summary = research_topic("RAG in AI", max_articles=5)
+
+# Write a script
+script = write_script(
+    topic="RAG in AI",
+    research_summary=summary,
+    persona="fireship_dev"
+)
+```
+
+### Example Streamlit Page
+
+```python
+import streamlit as st
+from agents import analyze_channel
+
+st.title("📊 Channel Analyzer")
+
+username = st.text_input("TikTok Username")
+limit = st.slider("Videos to Analyze", 3, 20, 10)
+
+if st.button("Analyze"):
+    with st.spinner("Analyzing channel..."):
+        persona = analyze_channel(username, limit=limit)
+        st.json(persona)
+```
+
+## 🛠️ Technologies
+
+- **[CrewAI](https://www.crewai.com/)** - Multi-agent orchestration
+- **[Google Gemini](https://ai.google.dev/)** - LLM and multimodal video processing
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - TikTok video downloading
+- **[DuckDuckGo Search](https://pypi.org/project/duckduckgo-search/)** - Web research
+- **[LiteLLM](https://docs.litellm.ai/)** - LLM provider abstraction
+
+## 📊 Example Persona Output
+
+```json
+{
+  "role": "Rapid-Fire Tech Analyst & Developer Educator",
+  "goal": "To condense complex technology topics into highly engaging, short-form videos",
+  "backstory": "An experienced software developer with a cynical yet humorous stance",
+  "style_guide": {
+    "tone": "Highly informative, Sarcastic, Cynical, Authoritative",
+    "vocabulary": ["segfault", "PR got rejected", "based", "touch grass"],
+    "pacing": "Extremely fast delivery with rapid cuts and dynamic graphics",
+    "structure": "Dramatic Hook → Technical Breakdown → Sarcastic Commentary → Cynical Takeaway"
+  }
+}
+```
+
+## ⚠️ Limitations & Future Improvements
+
+### Current Limitations
+- **yt-dlp Warnings**: May show browser impersonation warnings (safe to ignore if videos download)
+- **Rate Limits**: Gemini API has rate limits for video processing
+- **Video Download**: Requires stable internet connection
+
+### Future Enhancements
+- [ ] Add video editing/thumbnail generation agents
+- [ ] TikTok Analytics API integration
+- [ ] Batch persona generation
+- [ ] Script performance tracking
+- [ ] Multi-platform support (YouTube Shorts, Instagram Reels)
+
+## 🤝 Contributing
+
+Contributions welcome! Please feel free to submit a Pull Request.
+
+## 📄 License
+
+MIT License - See LICENSE file for details
+
+## 🙏 Acknowledgments
+
+Built with [CrewAI](https://www.crewai.com/) and [Google Gemini](https://ai.google.dev/).

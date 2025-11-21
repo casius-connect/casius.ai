@@ -1,8 +1,15 @@
 # IDE and environment files
 .idea/
 .venv/
+venv/
 .env
 
 # Python cache
 __pycache__/
 *.pyc
+
+# Temporary files
+temp_videos/
+
+# Archive (optional - keep if you want version history)
+# archive/
