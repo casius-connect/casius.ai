@@ -6,63 +6,83 @@ from crewai.tools import BaseTool
 from pydantic import BaseModel, Field
 from typing import Type, List, Dict
 import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 
-class TavilySearchInput(BaseModel):
-    """Input schema for the Tavily Search tool."""
+class GoogleSearchInput(BaseModel):
+    """Input schema for the Google Search tool."""
     query: str = Field(..., description="The search query to be used.")
 
 
-class TavilySearchTool(BaseTool):
-    name: str = "Tavily Search"
+class GoogleSearchTool(BaseTool):
+    name: str = "Google Search"
     description: str = (
-        "Search the web using Tavily AI Search. "
-        "Returns comprehensive, AI-ready results with actual URLs and content. "
-        "Best for finding recent articles, news, and information."
+        "Search the web using Google Custom Search API. "
+        "Returns relevant search results with titles, snippets, and URLs. "
+        "Useful for finding up-to-date information, news, and articles."
     )
-    args_schema: Type[BaseModel] = TavilySearchInput
+    args_schema: Type[BaseModel] = GoogleSearchInput
+    freshness: str = None
+
+    def __init__(self, freshness: str = None, **kwargs):
+        super().__init__(**kwargs)
+        self.freshness = freshness
 
     def _run(self, query: str) -> str:
-        """Use Tavily to search the web."""
+        """
+        Use Google Custom Search to search the web.
+        
+        Args:
+            query: The search query
+        """
         try:
-            from tavily import TavilyClient
+            from googleapiclient.discovery import build
             
-            # Get API key from environment
-            api_key = os.getenv("TAVILY_API_KEY")
-            if not api_key:
-                return "Error: TAVILY_API_KEY not found in environment variables. Please add it to your .env file."
+            # Get API keys from environment
+            api_key = os.getenv("GOOGLE_API_KEY")
+            cse_id = os.getenv("GOOGLE_CSE_ID")
             
-            # Initialize Tavily client
-            client = TavilyClient(api_key=api_key)
+            if not api_key or not cse_id:
+                return "Error: GOOGLE_API_KEY or GOOGLE_CSE_ID not found in environment variables."
+            
+            # Initialize Google Custom Search service
+            service = build("customsearch", "v1", developerKey=api_key)
+            
+            # Prepare search arguments
+            search_kwargs = {
+                'q': query,
+                'cx': cse_id,
+                'num': 5
+            }
+            
+            # Add date restrict if specified in instance
+            if self.freshness:
+                search_kwargs['dateRestrict'] = self.freshness
+                search_kwargs['sort'] = 'date'
             
             # Perform search
-            response = client.search(
-                query=query,
-                search_depth="advanced",  # Use advanced search for better results
-                max_results=5,
-                include_answer=True,  # Get AI-generated answer
-                include_raw_content=False  # Don't need full page content
-            )
+            res = service.cse().list(**search_kwargs).execute()
             
-            # Format results for the agent
-            formatted_results = []
+            items = res.get('items', [])
             
-            # Add the AI-generated answer if available
-            if response.get("answer"):
-                formatted_results.append(f"Summary: {response['answer']}\n")
+            if not items:
+                return "No results found."
             
-            # Add individual search results
-            formatted_results.append("Sources:")
-            for i, result in enumerate(response.get("results", []), 1):
+            # Format results
+            formatted_results = ["Search Results:"]
+            for i, item in enumerate(items, 1):
                 formatted_results.append(
-                    f"\n{i}. {result['title']}\n"
-                    f"   URL: {result['url']}\n"
-                    f"   Content: {result['content'][:300]}..."  # First 300 chars
+                    f"\n{i}. {item['title']}\n"
+                    f"   URL: {item['link']}\n"
+                    f"   Snippet: {item['snippet']}\n"
                 )
             
-            return "\n".join(formatted_results) if formatted_results else "No results found."
+            return "\n".join(formatted_results)
             
         except ImportError:
-            return "Error: tavily-python package not installed. Run: pip install tavily-python"
+            return "Error: google-api-python-client not installed."
         except Exception as e:
             return f"An error occurred during the search: {e}"

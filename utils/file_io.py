@@ -89,3 +89,93 @@ def load_persona(username: str) -> Dict[str, Any]:
     
     with open(persona_path, 'r') as f:
         return json.load(f)
+
+def save_research_report(topic: str, content: str) -> str:
+    """
+    Save research report to research_reports/ directory
+    
+    Args:
+        topic: Research topic (used for filename)
+        content: Research content
+    
+    Returns:
+        str: Path to saved file
+    """
+    reports_dir = Path(__file__).parent.parent / 'research_reports'
+    reports_dir.mkdir(exist_ok=True)
+    
+    # Sanitize filename
+    safe_filename = "".join([c for c in topic if c.isalpha() or c.isdigit() or c==' ']).rstrip()
+    safe_filename = safe_filename.replace(' ', '_')
+    
+    output_path = reports_dir / f'{safe_filename}.txt'
+    
+    with open(output_path, 'w') as f:
+        f.write(content)
+    
+    return str(output_path)
+
+def load_research_report(filename: str) -> str:
+    """
+    Load research report from research_reports/ directory
+    
+    Args:
+        filename: Name of the report file
+    
+    Returns:
+        str: Report content
+    """
+    reports_dir = Path(__file__).parent.parent / 'research_reports'
+    report_path = reports_dir / filename
+    
+    with open(report_path, 'r') as f:
+        return f.read()
+
+def list_research_reports() -> list[str]:
+    """
+    List all saved research reports
+    
+    Returns:
+        list[str]: List of filenames
+    """
+    reports_dir = Path(__file__).parent.parent / 'research_reports'
+    if not reports_dir.exists():
+        return []
+        
+    return [f.name for f in reports_dir.glob('*.txt')]
+
+def delete_research_report(filename: str) -> bool:
+    """
+    Delete a research report file
+    
+    Args:
+        filename: Name of the report file
+        
+    Returns:
+        bool: True if deleted, False if not found
+    """
+    reports_dir = Path(__file__).parent.parent / 'research_reports'
+    report_path = reports_dir / filename
+    
+    if report_path.exists():
+        report_path.unlink()
+        return True
+    return False
+
+def delete_persona(username: str) -> bool:
+    """
+    Delete a persona file
+    
+    Args:
+        username: Creator username
+        
+    Returns:
+        bool: True if deleted, False if not found
+    """
+    personas_dir = Path(__file__).parent.parent / 'personas'
+    persona_path = personas_dir / f'{username}.json'
+    
+    if persona_path.exists():
+        persona_path.unlink()
+        return True
+    return False

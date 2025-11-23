@@ -4,3 +4,5 @@ litellm
 tavily-python
 yt-dlp
 google-generativeai
+streamlit
+google-api-python-client

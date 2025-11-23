@@ -6,24 +6,27 @@ from typing import Optional
 from crewai import Agent, Task, Crew
 from utils.llm import get_crewai_llm
 from utils.file_io import load_prompt
-from tools.custom_tools import TavilySearchTool
+from tools.custom_tools import GoogleSearchTool
 
-def research_topic(topic: str, max_articles: int = 5) -> str:
+def research_topic(topic: str, max_articles: int = 5, freshness: str = None) -> str:
     """
     Research a topic and return a summary
     
     Args:
         topic: Topic to research
         max_articles: Maximum number of articles to find (default: 5)
+        freshness: Date restrict (e.g., 'd1', 'w1', 'm1')
     
     Returns:
         str: Research summary
     """
-    print(f"Researching: {topic}")
+    print(f"Researching: {topic} (Freshness: {freshness})")
     
     llm = get_crewai_llm()
     prompt_config = load_prompt('researcher')
-    search_tool = TavilySearchTool()
+    
+    # Initialize tool with freshness if needed
+    search_tool = GoogleSearchTool(freshness=freshness)
     
     # Create researcher agent
     researcher = Agent(
@@ -51,6 +54,10 @@ def research_topic(topic: str, max_articles: int = 5) -> str:
     )
     
     result = crew.kickoff(inputs={"topic": topic})
+    
+    # Save report
+    from utils.file_io import save_research_report
+    save_research_report(topic, str(result))
     
     print("Research completed.")
     return str(result)
